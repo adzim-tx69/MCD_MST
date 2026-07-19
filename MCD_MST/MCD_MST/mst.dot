@@ -1,0 +1,32 @@
+graph MST
+{
+    overlap=false;
+    splines=true;
+    layout=neato;
+
+    node [shape=circle, style=filled, fillcolor=lightgreen];
+    edge [color=red, penwidth=2];
+
+    A [label="A"];
+    B [label="B"];
+    C [label="C"];
+    D [label="D"];
+    E [label="E"];
+    F [label="F"];
+    G [label="G"];
+    H [label="H"];
+    I [label="I"];
+    J [label="J"];
+    K [label="K"];
+
+    B -- C [label="3.7 km"];
+    E -- F [label="4.1 km"];
+    G -- H [label="4.2 km"];
+    H -- I [label="5.1 km"];
+    F -- G [label="5.9 km"];
+    C -- D [label="6.9 km"];
+    D -- F [label="7.8 km"];
+    I -- K [label="8.1 km"];
+    A -- B [label="9.5 km"];
+    I -- J [label="10.0 km"];
+}

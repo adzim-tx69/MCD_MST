@@ -1,0 +1,46 @@
+graph McD_Depok
+{
+    overlap=false;
+    splines=true;
+    layout=neato;
+
+    node [shape=circle, style=filled, fillcolor=gold];
+
+    A [label="A"];
+    B [label="B"];
+    C [label="C"];
+    D [label="D"];
+    E [label="E"];
+    F [label="F"];
+    G [label="G"];
+    H [label="H"];
+    I [label="I"];
+    J [label="J"];
+    K [label="K"];
+
+    A -- B [label="9.5 km"];
+    A -- C [label="13.0 km"];
+    A -- D [label="11.2 km"];
+    B -- C [label="3.7 km"];
+    B -- D [label="8.8 km"];
+    B -- H [label="12.4 km"];
+    C -- D [label="6.9 km"];
+    C -- G [label="9.4 km"];
+    C -- H [label="8.7 km"];
+    D -- E [label="11.0 km"];
+    D -- F [label="7.8 km"];
+    D -- J [label="27.7 km"];
+    E -- F [label="4.1 km"];
+    E -- G [label="7.4 km"];
+    E -- J [label="17.5 km"];
+    F -- G [label="5.9 km"];
+    F -- H [label="7.7 km"];
+    G -- H [label="4.2 km"];
+    G -- I [label="6.3 km"];
+    G -- J [label="14.0 km"];
+    H -- I [label="5.1 km"];
+    H -- K [label="12.8 km"];
+    I -- J [label="10.0 km"];
+    I -- K [label="8.1 km"];
+    J -- K [label="13.0 km"];
+}

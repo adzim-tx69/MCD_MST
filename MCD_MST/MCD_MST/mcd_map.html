@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>McDonald's Depok Graph</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<style>
+body{margin:0;font-family:Arial;background:#f4f4f4;}
+#map{height:100vh;width:100%;}
+.panel{
+position:absolute;
+z-index:999;
+top:10px;
+left:10px;
+width:340px;
+background:white;
+padding:15px;
+border-radius:12px;
+box-shadow:0 0 15px rgba(0,0,0,.3);
+max-height:92vh;
+overflow:auto;
+}
+.judul{
+font-size:20px;
+font-weight:bold;
+text-align:center;
+margin-bottom:10px;
+}
+.legend div{
+margin:4px 0;
+}
+table{
+border-collapse:collapse;
+width:100%;
+font-size:11px;
+}
+th,td{
+border:1px solid #ccc;
+padding:4px;
+text-align:center;
+}
+button{
+width:100%;
+margin-top:5px;
+padding:8px;
+border:none;
+background:#1976d2;
+color:white;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
+}
+button:hover{
+background:#0d47a1;
+}
+.edgeLabel{
+background:transparent;
+border:none;
+font-size:11px;
+font-weight:bold;
+}
+</style>
+</head>
+<body>
+<div class='panel'>
+<div class='judul'>McDonald's Depok</div>
+<b>Visualisasi Algoritma Graph</b><br><br>
+<div class='legend'>
+<div>🔵 Graph</div>
+<div>🔴 Dijkstra</div>
+<div>🟢 Minimum Spanning Tree</div>
+<div>🚗 Animasi Kendaraan</div>
+</div><br>
+<button onclick='showGraph()'>Graph</button>
+<button onclick='showDijkstra()'>Dijkstra</button>
+<button onclick='showMST()'>MST</button>
+<button onclick='playCar()'>Play Mobil</button>
+<button onclick='resetMap()'>Reset</button>
+<br><br><div id='info'></div><br><div id='table'></div></div>
+<div id='map'></div>
+<script src='https://unpkg.com/leaflet/dist/leaflet.js'></script>
+<script>
+let points = [
+[-6.34962,106.961],
+[-6.37564,106.915],
+[-6.37032,106.897],
+[-6.3312,106.888],
+[-6.33143,106.836],
+[-6.35466,106.844],
+[-6.38206,106.83],
+[-6.40866,106.818],
+[-6.39463,106.793],
+[-6.32221,106.784],
+[-6.40474,106.742]
+];
+
+let names = [
+"McD Kota Wisata Cibubur",
+"McD Plaza Cibubur",
+"McD Gas Station Cibubur",
+"McD Cipayung",
+"McD Lenteng Agung",
+"McD Kelapa Dua",
+"McD Margonda",
+"McD Kartini Depok",
+"McD DTC",
+"McD Cinere",
+"McD Bojongsari"
+];
+
+let codes = [
+"A",
+"B",
+"C",
+"D",
+"E",
+"F",
+"G",
+"H",
+"I",
+"J",
+"K"
+];
+
+let map = L.map('map').setView(points[0],12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);
+
+let startIcon=L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png',shadowUrl:'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',iconSize:[25,41],iconAnchor:[12,41]});
+let normalIcon=L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png',shadowUrl:'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',iconSize:[25,41],iconAnchor:[12,41]});
+
+let markers=[];
+for(let i=0;i<points.length;i++){
+let icon=(i==0)?startIcon:normalIcon;
+let m=L.marker(points[i],{icon:icon}).addTo(map);
+m.bindPopup('<b>'+codes[i]+'</b><br>'+names[i]+'<br>Lat : '+points[i][0]+'<br>Lng : '+points[i][1]);
+markers.push(m);
+}
+
+let graphLayer=L.layerGroup().addTo(map);
+let dijkstraLayer=L.layerGroup().addTo(map);
+let mstLayer=L.layerGroup().addTo(map);
+
+let graphEdges=[];
+
+graphEdges.push({from:0,to:1,weight:9.5});
+graphEdges.push({from:0,to:2,weight:13});
+graphEdges.push({from:0,to:3,weight:11.2});
+graphEdges.push({from:1,to:2,weight:3.7});
+graphEdges.push({from:1,to:7,weight:12.4});
+graphEdges.push({from:2,to:3,weight:6.9});
+graphEdges.push({from:2,to:6,weight:9.4});
+graphEdges.push({from:2,to:7,weight:8.7});
+graphEdges.push({from:3,to:4,weight:11});
+graphEdges.push({from:3,to:5,weight:7.8});
+graphEdges.push({from:3,to:9,weight:27.7});
+graphEdges.push({from:4,to:5,weight:4.1});
+graphEdges.push({from:4,to:6,weight:7.4});
+graphEdges.push({from:4,to:9,weight:17.5});
+graphEdges.push({from:5,to:6,weight:5.9});
+graphEdges.push({from:6,to:7,weight:4.2});
+graphEdges.push({from:6,to:8,weight:6.3});
+graphEdges.push({from:6,to:9,weight:14});
+graphEdges.push({from:7,to:8,weight:5.1});
+graphEdges.push({from:7,to:10,weight:12.8});
+graphEdges.push({from:8,to:9,weight:10});
+graphEdges.push({from:8,to:10,weight:8.1});
+graphEdges.push({from:9,to:10,weight:13});
+
+function showGraph(){
+graphLayer.clearLayers();
+graphEdges.forEach(function(e){
+let line=L.polyline(
+[points[e.from],points[e.to]],
+{color:'blue',weight:3}
+).addTo(graphLayer);
+
+line.bindPopup('Jarak : '+e.weight+' km');
+
+let mid=[
+(points[e.from][0]+points[e.to][0])/2,
+(points[e.from][1]+points[e.to][1])/2
+];
+
+L.marker(mid,{
+interactive:false,
+icon:L.divIcon({
+className:'edgeLabel',
+html:'<div style="background:white;padding:2px;border:1px solid gray;border-radius:4px;font-size:11px;">'+e.weight+' km</div>'
+})
+}).addTo(graphLayer);
+
+});
+}
+
+showGraph();
+
+let dijkstraPath=[0,2,7,10];
+
+function showDijkstra(){
+dijkstraLayer.clearLayers();
+if(dijkstraPath.length<2)return;
+let total=0;
+for(let i=0;i<dijkstraPath.length-1;i++){
+let a=dijkstraPath[i];
+let b=dijkstraPath[i+1];
+let w=0;
+graphEdges.forEach(function(e){
+if((e.from==a&&e.to==b)||(e.from==b&&e.to==a))
+w=e.weight;
+});
+total+=w;
+let line=L.polyline(
+[points[a],points[b]],
+{color:'red',weight:6}
+).addTo(dijkstraLayer);
+line.bindPopup('Dijkstra : '+w+' km');
+}
+document.getElementById('info').innerHTML='<b>Algoritma Dijkstra</b><br>Total Jarak : '+total.toFixed(1)+' km';
+}
+
+function drawStartFinish(){
+if(dijkstraPath.length==0)return;
+let s=dijkstraPath[0];
+let t=dijkstraPath[dijkstraPath.length-1];
+markers[s].openPopup();
+markers[t].bindPopup(markers[t].getPopup().getContent()+'<br><b>Tujuan</b>');
+}
+
+showDijkstra();
+let mstEdges=[
+[1,2],
+[4,5],
+[6,7],
+[7,8],
+[5,6],
+[2,3],
+[3,5],
+[8,10],
+[0,1],
+[8,9]
+];
+
+function showMST(){
+mstLayer.clearLayers();
+let total=0;
+
+mstEdges.forEach(function(e){
+let a=e[0];
+let b=e[1];
+let w=0;
+
+graphEdges.forEach(function(g){
+if((g.from==a&&g.to==b)||(g.from==b&&g.to==a))
+w=g.weight;
+});
+
+total+=w;
+
+let line=L.polyline(
+[points[a],points[b]],
+{
+color:'green',
+weight:5,
+dashArray:'10,8'
+}
+).addTo(mstLayer);
+
+line.bindPopup('MST : '+w+' km');
+
+});
+
+document.getElementById('info').innerHTML+='<br><b>Total MST : </b>'+total.toFixed(1)+' km';
+
+}
+
+showMST();
+function resetMap(){
+graphLayer.clearLayers();
+dijkstraLayer.clearLayers();
+mstLayer.clearLayers();
+document.getElementById('info').innerHTML='';
+}
+
+let carIcon=L.icon({iconUrl:'https://cdn-icons-png.flaticon.com/512/744/744465.png',iconSize:[40,40],iconAnchor:[20,20]});
+
+let carMarker=null;
+let animationIndex=0;
+let animationTimer=null;
+
+function playCar(){
+if(dijkstraPath.length==0)return;
+if(carMarker!=null){
+map.removeLayer(carMarker);
+}
+animationIndex=0;
+carMarker=L.marker(points[dijkstraPath[0]],{icon:carIcon}).addTo(map);
+moveCar();
+}
+
+function moveCar(){
+if(animationIndex>=dijkstraPath.length-1)return;
+
+let start=points[dijkstraPath[animationIndex]];
+let finish=points[dijkstraPath[animationIndex+1]];
+
+let step=0;
+let totalStep=50;
+
+animationTimer=setInterval(function(){
+
+let lat=start[0]+(finish[0]-start[0])*step/totalStep;
+let lng=start[1]+(finish[1]-start[1])*step/totalStep;
+
+carMarker.setLatLng([lat,lng]);
+
+step++;
+
+if(step>totalStep)
+{
+clearInterval(animationTimer);
+animationIndex++;
+moveCar();
+}
+
+},30);
+
+}
+
+function resetMap(){
+graphLayer.clearLayers();
+dijkstraLayer.clearLayers();
+mstLayer.clearLayers();
+if(animationTimer!=null)
+clearInterval(animationTimer);
+if(carMarker!=null){
+map.removeLayer(carMarker);
+carMarker=null;
+}
+document.getElementById('info').innerHTML='';
+}
+
+let matrix='<table>';
+matrix+='<tr><th></th>';
+for(let i=0;i<codes.length;i++)
+{
+matrix+='<th>'+codes[i]+'</th>';
+}
+matrix+='</tr>';
+for(let i=0;i<points.length;i++){
+matrix+='<tr>';
+matrix+='<th>'+codes[i]+'</th>';
+
+for(let j=0;j<points.length;j++){
+let value='-';
+
+graphEdges.forEach(function(e){
+if((e.from==i&&e.to==j)||(e.from==j&&e.to==i))
+{
+value=e.weight;
+}
+});
+
+matrix+='<td>'+value+'</td>';
+}
+
+matrix+='</tr>';
+}
+
+matrix+='</table>';
+
+document.getElementById('table').innerHTML=matrix;
+
+map.fitBounds(L.polyline(points).getBounds());
+</script>
+</body>
+</html>
